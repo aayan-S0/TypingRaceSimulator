@@ -26,7 +26,7 @@ public class Typist
         name = typistName;
         accuracy = typistAccuracy;
         progress = 0;
-        burntOut = true;
+        burntOut = false;
         burnoutTurnsRemaining = 0;
     }
 
@@ -34,14 +34,27 @@ public class Typist
     public void burnOut(int turns) {}
     public void recoverFromBurnout() {}
     public double getAccuracy() { return 0.0; }
-    public int getProgress() { return 0; }
+    public int getProgress()
+    {
+    return progress;
+}
     public String getName() { return ""; }
     public char getSymbol() { return ' '; }
     public int getBurnoutTurnsRemaining() { return 0; }
     public void resetToStart() {}
     public boolean isBurntOut() { return false; }
-    public void typeCharacter() {}
-    public void slideBack(int amount) {}
+    public void typeCharacter() 
+    {
+        progress++;
+    }
+    public void slideBack(int amount)
+    {
+    progress = progress - amount;
+    if (progress < 0)
+    {
+        progress = 0;
+    }
+}
     public void setAccuracy(double newAccuracy) {}
     public void setSymbol(char newSymbol) {}
 }
