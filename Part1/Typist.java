@@ -30,31 +30,94 @@ public class Typist
         burnoutTurnsRemaining = 0;
     }
 
-    // empty stubs - do not touch yet
-    public void burnOut(int turns) {}
-    public void recoverFromBurnout() {}
-    public double getAccuracy() { return 0.0; }
-    public int getProgress()
+    public void burnOut(int turns)
     {
-    return progress;
-}
-    public String getName() { return ""; }
-    public char getSymbol() { return ' '; }
-    public int getBurnoutTurnsRemaining() { return 0; }
-    public void resetToStart() {}
-    public boolean isBurntOut() { return false; }
-    public void typeCharacter() 
+        burntOut = true;
+        burnoutTurnsRemaining = turns;
+    }
+
+    public void recoverFromBurnout()
+    {
+        if (burntOut)
+        {
+            burnoutTurnsRemaining--;
+            if (burnoutTurnsRemaining <= 0)
+            {
+                burntOut = false;
+                burnoutTurnsRemaining = 0;
+            }
+        }
+    }
+
+    public boolean isBurntOut()
+    {
+        return burntOut;
+    }
+
+    public int getBurnoutTurnsRemaining()
+    {
+        return burnoutTurnsRemaining;
+    }
+
+    public void typeCharacter()
     {
         progress++;
     }
+
     public void slideBack(int amount)
     {
-    progress = progress - amount;
-    if (progress < 0)
+        progress = progress - amount;
+        if (progress < 0)
+        {
+            progress = 0;
+        }
+    }
+
+    public int getProgress()
+    {
+        return progress;
+    }
+
+    public double getAccuracy() 
+    {
+        return accuracy;
+    }
+
+    public String getName() 
+    {
+        return name;
+    }
+
+    public char getSymbol() 
+    {
+        return symbol;
+    }
+    
+    public void resetToStart() 
     {
         progress = 0;
+        burntOut = false;
+        burnoutTurnsRemaining = 0;
     }
-}
-    public void setAccuracy(double newAccuracy) {}
-    public void setSymbol(char newSymbol) {}
+    
+    public void setAccuracy(double newAccuracy) 
+    {
+        if (newAccuracy < 0.0)
+            {
+        accuracy = 0.0;
+    }
+    else if (newAccuracy > 1.0)
+        {
+        accuracy = 1.0;
+    }
+    else
+        {
+            accuracy = newAccuracy;
+        }
+    }
+
+    public void setSymbol(char newSymbol) 
+    {
+        symbol = newSymbol;
+    }
 }
