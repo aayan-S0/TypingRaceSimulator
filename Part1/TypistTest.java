@@ -8,6 +8,7 @@ public class TypistTest
         testBurnoutCountdown();
         testResetToStart();
         testAccuracyClamping();
+        testConstructorAccuracyClamping();
     }
 
     // Test 1: normal forward movement
@@ -49,10 +50,10 @@ public class TypistTest
         t.recoverFromBurnout();
         System.out.println("Test 4b - turns remaining: " + t.getBurnoutTurnsRemaining() + " (expected 2)");
         t.recoverFromBurnout();
+        System.out.println("Test 4b2 - turns remaining: " + t.getBurnoutTurnsRemaining() + " (expected 1)");
         t.recoverFromBurnout();
         System.out.println("Test 4c - burnt out after recovery: " + t.isBurntOut() + " (expected false)");
     }
-
     // Test 5: resetToStart clears progress and burnout
     static void testResetToStart()
     {
@@ -65,7 +66,7 @@ public class TypistTest
         System.out.println("Test 5b - burnt out after reset: " + t.isBurntOut() + " (expected false)");
     }
 
-    // Test 6: accuracy clamping
+    // Test 6: accuracy clamping via setAccuracy()
     static void testAccuracyClamping()
     {
         Typist t = new Typist('③', "HUNT_N_PECK", 0.30);
@@ -73,5 +74,12 @@ public class TypistTest
         System.out.println("Test 6a - accuracy clamped above 1: " + t.getAccuracy() + " (expected 1.0)");
         t.setAccuracy(-0.5);
         System.out.println("Test 6b - accuracy clamped below 0: " + t.getAccuracy() + " (expected 0.0)");
+    }
+
+    // Test 7: accuracy clamping via constructor
+    static void testConstructorAccuracyClamping()
+    {
+        Typist t = new Typist('①', "TURBOFINGERS", 1.5);
+        System.out.println("Test 7 - constructor clamp above 1: " + t.getAccuracy() + " (expected 1.0)");
     }
 }

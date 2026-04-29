@@ -78,10 +78,9 @@ public class TypingRace
         boolean finished = false;
 
         // Reset all typists to the start of the passage
-        // (Ty was in a hurry here)
-        seat1Typist.resetToStart();
-        seat2Typist.resetToStart();
-        seat3Typist.resetToStart();
+        if (seat1Typist != null) seat1Typist.resetToStart();
+        if (seat2Typist != null) seat2Typist.resetToStart();
+        if (seat3Typist != null) seat3Typist.resetToStart();
 
         while (!finished)
         {
@@ -235,7 +234,7 @@ public class TypingRace
         if (theTypist.isBurntOut())
         {
             System.out.print('~');
-            spacesAfter--; // symbol + ~ together take two characters
+            spacesAfter = Math.max(0, spacesAfter - 1);
         }
 
         multiplePrint(' ', spacesAfter);

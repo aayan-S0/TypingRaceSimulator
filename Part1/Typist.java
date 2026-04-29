@@ -7,7 +7,7 @@
  * It is not optional. Good luck.
  *
  * @author Aayan Saad
- * @version 4:00am 28/4/2006
+ * @version 28/4/2006
  */
 public class Typist
 {
