@@ -150,7 +150,7 @@ public class TypingRace
         }
 
         // Mistype check — the probability should reflect the typist's accuracy
-        if (Math.random() < (1.0 - theTypist.getAccuracy()) * MISTYPE_BASE_CHANCE)
+        else if (Math.random() < (1.0 - theTypist.getAccuracy()) * MISTYPE_BASE_CHANCE)
         {
             theTypist.slideBack(SLIDE_BACK_AMOUNT);
         }
@@ -206,8 +206,7 @@ public class TypingRace
 
         multiplePrint('=', passageLength + 3);
         System.out.println();
-        System.out.println("  [zz] = burnt out    [<] = just mistyped");
-    }
+        System.out.println("  [~] = burnt out    [<] = just mistyped");
 
     /**
      * Prints a single typist's lane.
@@ -224,7 +223,7 @@ public class TypingRace
     private void printSeat(Typist theTypist)
     {
         int spacesBefore = theTypist.getProgress();
-        int spacesAfter  = passageLength - theTypist.getProgress();
+        int spacesAfter = Math.max(0, passageLength - theTypist.getProgress());
 
         System.out.print('|');
         multiplePrint(' ', spacesBefore);
