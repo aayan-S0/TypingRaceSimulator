@@ -207,6 +207,7 @@ public class TypingRace
         multiplePrint('=', passageLength + 3);
         System.out.println();
         System.out.println("  [~] = burnt out    [<] = just mistyped");
+    }
 
     /**
      * Prints a single typist's lane.
