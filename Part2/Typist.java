@@ -7,7 +7,7 @@
  * It is not optional. Good luck.
  *
  * @author Aayan Saad
- * @version 12:34pm 27/4/2006
+ * @version 28/4/2006
  */
 public class Typist
 {
@@ -24,7 +24,7 @@ public class Typist
     {
         symbol = typistSymbol;
         name = typistName;
-        accuracy = typistAccuracy;
+        setAccuracy(typistAccuracy);
         progress = 0;
         burntOut = false;
         burnoutTurnsRemaining = 0;
@@ -100,17 +100,17 @@ public class Typist
         burnoutTurnsRemaining = 0;
     }
     
-    public void setAccuracy(double newAccuracy) 
+    public void setAccuracy(double newAccuracy)
     {
         if (newAccuracy < 0.0)
-            {
-        accuracy = 0.0;
-    }
-    else if (newAccuracy > 1.0)
         {
-        accuracy = 1.0;
-    }
-    else
+            accuracy = 0.0;
+        }
+        else if (newAccuracy > 1.0)
+        {
+            accuracy = 1.0;
+        }
+        else
         {
             accuracy = newAccuracy;
         }

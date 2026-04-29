@@ -4,15 +4,12 @@ import javax.swing.*;
 
 /**
  * Part 2 — Graphical Typing Race Simulator.
- 
+ *
  * @author Aayan Saad
  * @version 28/04/2026
  */
 public class TypingRaceGUI extends JFrame
 {
-    // -----------------------------------------------------------------------
-    // Passages
-    // -----------------------------------------------------------------------
     private static final String[] PASSAGES = {
         "The quick brown fox",
         "The quick brown fox jumps over the lazy dog",
@@ -20,14 +17,11 @@ public class TypingRaceGUI extends JFrame
     };
     private static final int[] PASSAGE_LENGTHS = { 19, 43, 79 };
 
-    // -----------------------------------------------------------------------
-    // Typing styles — name + accuracy modifier + burnout modifier + description
-    // -----------------------------------------------------------------------
     private static final String[] STYLES = {
         "Touch Typist", "Hunt & Peck", "Phone Thumbs", "Voice-to-Text"
     };
-    private static final double[] STYLE_ACC_MOD = { 0.05, -0.10, -0.05, -0.15 };
-    private static final double[] STYLE_BO_MOD  = { 0.01, -0.01,  0.00, -0.02 };
+    private static final double[] STYLE_ACC_MOD = {  0.05, -0.10, -0.05, -0.15 };
+    private static final double[] STYLE_BO_MOD  = {  0.01, -0.01,  0.00, -0.02 };
     private static final String[] STYLE_DESC = {
         "+5% acc, slight burnout risk",
         "-10% acc, lower burnout risk",
@@ -35,9 +29,6 @@ public class TypingRaceGUI extends JFrame
         "-15% acc, lowest burnout risk"
     };
 
-    // -----------------------------------------------------------------------
-    // Keyboard types
-    // -----------------------------------------------------------------------
     private static final String[] KEYBOARDS = {
         "Mechanical", "Membrane", "Touchscreen", "Stenography"
     };
@@ -50,9 +41,6 @@ public class TypingRaceGUI extends JFrame
         "+10% speed, -3% mistype"
     };
 
-    // -----------------------------------------------------------------------
-    // Sponsors
-    // -----------------------------------------------------------------------
     private static final String[] SPONSOR_NAMES = {
         "KeyCorp", "SwiftType", "NeonKeys", "TurboDesk", "FingerFlex"
     };
@@ -64,9 +52,6 @@ public class TypingRaceGUI extends JFrame
         "Beat your personal best WPM (+25 coins)"
     };
 
-    // -----------------------------------------------------------------------
-    // Typist slot colours
-    // -----------------------------------------------------------------------
     private static final Color[] SLOT_COLOURS = {
         Color.CYAN, Color.PINK, Color.GREEN,
         Color.YELLOW, new Color(180, 60, 255), Color.ORANGE
@@ -77,32 +62,29 @@ public class TypingRaceGUI extends JFrame
         "SPEEDSTER","KEYMASTER","TYPELORD"
     };
 
-    // -----------------------------------------------------------------------
     // Runtime state
-    // -----------------------------------------------------------------------
-    private int      seatCount;
-    private int      passageLength;
-    private String   currentPassage;
-    private Typist[] typists;
-    private Timer    raceTimer;
-    private long     raceStartTime;
-    private int      turnCount;
-    private int[]    burnoutCounts;
-    private int[]    mistypeCounts;
-    private int[]    typeCounts;
-    private boolean[]burnoutFree;
+    private int       seatCount;
+    private int       passageLength;
+    private String    currentPassage;
+    private Typist[]  typists;
+    private Timer     raceTimer;
+    private long      raceStartTime;
+    private int       turnCount;
+    private int[]     burnoutCounts;
+    private int[]     mistypeCounts;
+    private int[]     typeCounts;
+    private boolean[] burnoutFree;
 
-    // Persistent stats (indexed 0-5)
-    private int[]    points       = new int[6];
-    private int[]    wins         = new int[6];
-    private int[]    consecWins   = new int[6];
-    private double[] bestWPM      = new double[6];
-    private double[] earnings     = new double[6];
-    private int      totalRaces   = 0;
+    // Persistent stats
+    private int[]    totalBurnouts = new int[6];
+    private int[]    points        = new int[6];
+    private int[]    wins          = new int[6];
+    private int[]    consecWins    = new int[6];
+    private double[] bestWPM       = new double[6];
+    private double[] earnings      = new double[6];
+    private int      totalRaces    = 0;
 
-    // -----------------------------------------------------------------------
-    // Setup UI components
-    // -----------------------------------------------------------------------
+    // Setup UI
     private JSpinner          seatSpinner;
     private JComboBox<String> passageCombo;
     private JTextField        customField;
@@ -136,9 +118,6 @@ public class TypingRaceGUI extends JFrame
     private JTextArea lbArea;
     private JTextArea sponsorArea;
 
-    // -----------------------------------------------------------------------
-    // Constructor
-    // -----------------------------------------------------------------------
     public TypingRaceGUI()
     {
         setTitle("Typing Race Simulator — ECS414U");
@@ -161,21 +140,16 @@ public class TypingRaceGUI extends JFrame
         ((CardLayout) getContentPane().getLayout()).show(getContentPane(), name);
     }
 
-    // -----------------------------------------------------------------------
-    // SETUP PANEL
-    // -----------------------------------------------------------------------
     @SuppressWarnings("unchecked")
     private JScrollPane buildSetupPanel()
     {
         JPanel root = new JPanel(new BorderLayout(8, 8));
         root.setBorder(BorderFactory.createEmptyBorder(12, 12, 8, 12));
 
-        // Title
         JLabel title = new JLabel("TYPING RACE SIMULATOR", SwingConstants.CENTER);
         title.setFont(new Font("Arial", Font.BOLD, 20));
         root.add(title, BorderLayout.NORTH);
 
-        // Config bar
         JPanel cfg = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 4));
         cfg.setBorder(BorderFactory.createTitledBorder("Race Configuration"));
 
@@ -205,7 +179,6 @@ public class TypingRaceGUI extends JFrame
         cfg.add(caffeineBox);
         cfg.add(nightBox);
 
-        // Cards
         cardsRow = new JPanel(new GridLayout(1, 3, 8, 0));
         for (int i = 0; i < 6; i++) initSlot(i);
         populateCards(3);
@@ -215,15 +188,12 @@ public class TypingRaceGUI extends JFrame
         centre.add(cardsRow, BorderLayout.CENTER);
         root.add(centre, BorderLayout.CENTER);
 
-        // Buttons
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 6));
         JButton start = new JButton("START RACE");
         start.setFont(new Font("Arial", Font.BOLD, 14));
         start.addActionListener(e -> startRace());
-
         JButton lb = new JButton("LEADERBOARD");
         lb.addActionListener(e -> { refreshLeaderboard(); showPanel("leaderboard"); });
-
         btns.add(start);
         btns.add(lb);
         root.add(btns, BorderLayout.SOUTH);
@@ -276,10 +246,9 @@ public class TypingRaceGUI extends JFrame
             BorderFactory.createLineBorder(SLOT_COLOURS[i], 2),
             "Typist " + (i + 1)
         ));
-
-        card.add(label("Name:"));          card.add(nameFields[i]);
-        card.add(label("Symbol:"));        card.add(symFields[i]);
-        card.add(label("Accuracy:"));      card.add(accSliders[i]); card.add(accLabels[i]);
+        card.add(label("Name:"));         card.add(nameFields[i]);
+        card.add(label("Symbol:"));       card.add(symFields[i]);
+        card.add(label("Accuracy:"));     card.add(accSliders[i]); card.add(accLabels[i]);
         card.add(label("Typing Style:")); card.add(styleBoxes[i]); card.add(styleDescs[i]);
         card.add(label("Keyboard:"));     card.add(kbBoxes[i]);    card.add(kbDescs[i]);
         card.add(label("Accessories:"));
@@ -287,7 +256,6 @@ public class TypingRaceGUI extends JFrame
         card.add(drinkBoxes[i]);
         card.add(noiseBoxes[i]);
         card.add(label("Sponsor:"));      card.add(sponsorBoxes[i]);
-
         return card;
     }
 
@@ -306,9 +274,6 @@ public class TypingRaceGUI extends JFrame
         populateCards(count);
     }
 
-    // -----------------------------------------------------------------------
-    // RACE PANEL
-    // -----------------------------------------------------------------------
     private JPanel buildRacePanel()
     {
         JPanel panel = new JPanel(new BorderLayout(8, 8));
@@ -317,8 +282,9 @@ public class TypingRaceGUI extends JFrame
         JLabel title = new JLabel("RACE IN PROGRESS", SwingConstants.CENTER);
         title.setFont(new Font("Arial", Font.BOLD, 18));
 
+        // Passage label — updated each turn with HTML highlighting
         passageLabel = new JLabel("", SwingConstants.CENTER);
-        passageLabel.setFont(new Font("Monospaced", Font.ITALIC, 12));
+        passageLabel.setFont(new Font("Monospaced", Font.PLAIN, 13));
 
         JPanel top = new JPanel(new GridLayout(2, 1));
         top.add(title);
@@ -360,18 +326,15 @@ public class TypingRaceGUI extends JFrame
             statusLabels[i].setFont(new Font("Arial", Font.PLAIN, 11));
             statusLabels[i].setPreferredSize(new Dimension(200, 20));
 
-            lane.add(laneLabels[i],  BorderLayout.WEST);
-            lane.add(bars[i],        BorderLayout.CENTER);
-            lane.add(statusLabels[i],BorderLayout.EAST);
+            lane.add(laneLabels[i],   BorderLayout.WEST);
+            lane.add(bars[i],         BorderLayout.CENTER);
+            lane.add(statusLabels[i], BorderLayout.EAST);
             lanesPanel.add(lane);
         }
         lanesPanel.revalidate();
         lanesPanel.repaint();
     }
 
-    // -----------------------------------------------------------------------
-    // RESULTS PANEL
-    // -----------------------------------------------------------------------
     private JPanel buildResultsPanel()
     {
         JPanel panel = new JPanel(new BorderLayout(8, 8));
@@ -396,9 +359,6 @@ public class TypingRaceGUI extends JFrame
         return panel;
     }
 
-    // -----------------------------------------------------------------------
-    // LEADERBOARD PANEL
-    // -----------------------------------------------------------------------
     private JPanel buildLeaderboardPanel()
     {
         JPanel panel = new JPanel(new BorderLayout(8, 8));
@@ -410,7 +370,7 @@ public class TypingRaceGUI extends JFrame
 
         JPanel content = new JPanel(new GridLayout(1, 2, 12, 0));
 
-        lbArea     = new JTextArea();
+        lbArea = new JTextArea();
         lbArea.setEditable(false);
         lbArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
 
@@ -437,9 +397,6 @@ public class TypingRaceGUI extends JFrame
         return panel;
     }
 
-    // -----------------------------------------------------------------------
-    // RACE LOGIC
-    // -----------------------------------------------------------------------
     @SuppressWarnings("unchecked")
     private void startRace()
     {
@@ -458,7 +415,7 @@ public class TypingRaceGUI extends JFrame
             passageLength  = PASSAGE_LENGTHS[pIdx];
         }
 
-        typists      = new Typist[seatCount];
+        typists       = new Typist[seatCount];
         burnoutCounts = new int[seatCount];
         mistypeCounts = new int[seatCount];
         typeCounts    = new int[seatCount];
@@ -492,7 +449,7 @@ public class TypingRaceGUI extends JFrame
             bars[i].setForeground(SLOT_COLOURS[i]);
         }
 
-        passageLabel.setText("\"" + currentPassage + "\"");
+        passageLabel.setText(currentPassage);
         showPanel("race");
         raceStartTime = System.currentTimeMillis();
         raceTimer = new Timer(200, e -> runTurn());
@@ -509,6 +466,17 @@ public class TypingRaceGUI extends JFrame
             updateLane(i);
             if (typists[i].getProgress() >= passageLength) done = true;
         }
+
+        // Update passage display — highlight completed characters in green
+        // based on the leading typist's progress
+        int lead = 0;
+        for (int i = 1; i < seatCount; i++)
+            if (typists[i].getProgress() > typists[lead].getProgress()) lead = i;
+        int prog = Math.min(typists[lead].getProgress(), currentPassage.length());
+        String done2 = currentPassage.substring(0, prog);
+        String remaining = currentPassage.substring(prog);
+        passageLabel.setText("<html><span style='color:green'>" + done2 + "</span>" + remaining + "</html>");
+
         if (done) endRace();
     }
 
@@ -520,37 +488,45 @@ public class TypingRaceGUI extends JFrame
 
         double acc = t.getAccuracy();
 
-        // Caffeine mode boost for first 10 turns
         if (caffeineBox.isSelected() && turnCount <= 10) acc = Math.min(1.0, acc + 0.15);
 
-        // Energy drink
         if (drinkBoxes[i].isSelected())
         {
-            double half = (passageLength / 0.5) / 4.0;
+            // Energy drink: boost first half, penalty second half
+            double half = passageLength / 2.0;
             if (turnCount < half) acc = Math.min(1.0, acc + 0.10);
-            else acc = Math.max(0.0, acc - 0.10);
+            else                  acc = Math.max(0.0, acc - 0.10);
         }
 
-        // Type a character
         double speed = Math.min(1.0, acc + KB_SPEED_MOD[kbBoxes[i].getSelectedIndex()]);
-        if (Math.random() < speed) { t.typeCharacter(); typeCounts[i]++; }
 
-        // Mistype
-        int slide = autocorrectBox.isSelected() ? 1 : 2;
-        if (noiseBoxes[i].isSelected()) slide = Math.max(1, slide - 1);
-        if (Math.random() < (1.0 - acc) * 0.3) { t.slideBack(slide); mistypeCounts[i]++; }
+        // A typist either types correctly OR mistypes — not both in the same turn
+        if (Math.random() < speed)
+        {
+            t.typeCharacter();
+            typeCounts[i]++;
+        }
+        else if (Math.random() < (1.0 - acc) * 0.3)
+        {
+            int slide = autocorrectBox.isSelected() ? 1 : 2;
+            if (noiseBoxes[i].isSelected()) slide = Math.max(1, slide - 1);
+            t.slideBack(slide);
+            mistypeCounts[i]++;
+        }
 
-        // Burnout
+        // Burnout check
         double bo = 0.05 * acc * acc + STYLE_BO_MOD[styleBoxes[i].getSelectedIndex()];
         if (wristBoxes[i].isSelected()) bo *= 0.5;
         if (caffeineBox.isSelected() && turnCount > 10) bo += 0.05;
         bo = Math.max(0, bo);
+
         if (Math.random() < bo)
         {
             int dur = wristBoxes[i].isSelected() ? 2 : 3;
             t.burnOut(dur);
             t.setAccuracy(Math.max(0, t.getAccuracy() - 0.01));
             burnoutCounts[i]++;
+            totalBurnouts[i]++;  // persistent burnout count
             burnoutFree[i] = false;
         }
     }
@@ -572,7 +548,15 @@ public class TypingRaceGUI extends JFrame
     {
         raceTimer.stop();
         double elapsed = (System.currentTimeMillis() - raceStartTime) / 1000.0;
-        double wpm     = (passageLength / 5.0) / (elapsed / 60.0);
+
+        // Per-typist WPM based on individual progress
+        double[] wpm = new double[seatCount];
+        for (int i = 0; i < seatCount; i++)
+        {
+            int prog = Math.min(typists[i].getProgress(), passageLength);
+            wpm[i] = (prog / 5.0) / (elapsed / 60.0);
+            if (wpm[i] > bestWPM[i]) bestWPM[i] = wpm[i];
+        }
 
         // Determine finish order
         int[] order = new int[seatCount];
@@ -592,10 +576,10 @@ public class TypingRaceGUI extends JFrame
         // Update persistent stats
         for (int i = 0; i < seatCount; i++)
         {
-            if (wpm > bestWPM[i]) bestWPM[i] = wpm;
             int pos = 0;
             for (int j = 0; j < seatCount; j++) if (order[j] == i) pos = j;
             points[i] += pos == 0 ? 5 : pos == 1 ? 3 : pos == 2 ? 2 : 1;
+
             if (i == winnerId)
             {
                 wins[i]++;
@@ -618,7 +602,7 @@ public class TypingRaceGUI extends JFrame
                     case 1: bonus = (i == winnerId); break;
                     case 2: bonus = (accPct > 70); break;
                     case 3: bonus = (turnCount < 60); break;
-                    case 4: bonus = (wpm >= bestWPM[i] * 0.95); break;
+                    case 4: bonus = (wpm[i] >= bestWPM[i] * 0.95); break;
                 }
                 if (bonus) base += spIdx == 0 ? 50 : spIdx == 1 ? 40 : spIdx == 2 ? 30 : spIdx == 3 ? 35 : 25;
             }
@@ -643,15 +627,15 @@ public class TypingRaceGUI extends JFrame
                 pos + ordinal(pos) + " — " + typists[i].getName()
             ));
 
-            card.add(statRow("WPM",            String.format("%.1f", wpm)));
-            card.add(statRow("Accuracy %",      String.format("%.1f%%", accPct)));
-            card.add(statRow("Burnouts",        burnoutCounts[i] + ""));
-            card.add(statRow("Acc change",      String.format("%.0f%% → %.0f%%",
+            card.add(statRow("WPM",           String.format("%.1f", wpm[i])));
+            card.add(statRow("Accuracy %",     String.format("%.1f%%", accPct)));
+            card.add(statRow("Burnouts",       burnoutCounts[i] + ""));
+            card.add(statRow("Acc change",     String.format("%.0f%% -> %.0f%%",
                                  accSliders[i].getValue() * 1.0,
                                  typists[i].getAccuracy() * 100)));
-            card.add(statRow("Personal best",   String.format("%.1f WPM", bestWPM[i])));
-            card.add(statRow("Total points",    points[i] + ""));
-            card.add(statRow("Earnings",        String.format("%.0f coins", earnings[i])));
+            card.add(statRow("Personal best",  String.format("%.1f WPM", bestWPM[i])));
+            card.add(statRow("Total points",   points[i] + ""));
+            card.add(statRow("Earnings",       String.format("%.0f coins", earnings[i])));
 
             statsPanel.add(card);
         }
@@ -683,10 +667,10 @@ public class TypingRaceGUI extends JFrame
             lb.append("   Points:    ").append(points[i]).append("\n");
             lb.append("   Wins:      ").append(wins[i]).append("\n");
             lb.append("   Best WPM:  ").append(String.format("%.1f", bestWPM[i])).append("\n");
-            if (consecWins[i] >= 3) lb.append("   BADGE: Speed Demon (3 consecutive wins)\n");
-            if (burnoutFree != null && burnoutCounts != null &&
-                burnoutCounts.length > i && burnoutCounts[i] == 0)
-                lb.append("   BADGE: Iron Fingers (no burnouts)\n");
+            if (consecWins[i] >= 3)
+                lb.append("   BADGE: Speed Demon (3 consecutive wins)\n");
+            if (totalRaces >= 5 && totalBurnouts[i] == 0)
+                lb.append("   BADGE: Iron Fingers (5 races, no burnouts)\n");
             lb.append("\n");
         }
         lbArea.setText(lb.toString());
@@ -704,7 +688,6 @@ public class TypingRaceGUI extends JFrame
         sponsorArea.setText(sp.toString());
     }
 
-    // Entry point required by spec
     public void startRaceGUI() { setVisible(true); }
 
     public static void main(String[] args)
@@ -712,9 +695,6 @@ public class TypingRaceGUI extends JFrame
         SwingUtilities.invokeLater(TypingRaceGUI::new);
     }
 
-    // -----------------------------------------------------------------------
-    // Helpers
-    // -----------------------------------------------------------------------
     private JLabel label(String t)
     {
         JLabel l = new JLabel(t);
